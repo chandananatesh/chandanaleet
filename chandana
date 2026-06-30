@@ -168,9 +168,14 @@
 
         function renderMenuItems() {
             const menuContainer = document.getElementById('menu-items');
+            if (!menuContainer) {
+                console.error('Menu container element not found');
+                return;
+            }
             menuContainer.innerHTML = menuItems.map(item => `
                 <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition duration-300">
-                    <img src="${item.image}" alt="${item.name}" class="w-full h-48 object-cover">
+                    <img src="${item.image}" alt="${item.name}" class="w-full h-48 object-cover"
+                         onerror="this.onerror=null;this.src='';this.alt='Image not available';this.classList.add('bg-gray-200','flex','items-center','justify-center');">
                     <div class="p-4">
                         <h3 class="font-bold text-lg mb-2">${item.name}</h3>
                         <div class="flex justify-between items-center">
@@ -186,6 +191,10 @@
 
         function addToCart(itemId) {
             const item = menuItems.find(i => i.id === itemId);
+            if (!item) {
+                console.error('Menu item not found for id:', itemId);
+                return;
+            }
             const existingItem = cart.find(i => i.id === itemId);
 
             if (existingItem) {
@@ -202,6 +211,11 @@
             const cartItems = document.getElementById('cart-items');
             const cartTotal = document.getElementById('cart-total');
 
+            if (!cartCount || !cartItems || !cartTotal) {
+                console.error('Cart DOM elements not found');
+                return;
+            }
+
             const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
             const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
@@ -217,22 +231,69 @@
         }
 
         // Cart Modal Functionality
-        document.getElementById('cart-btn').addEventListener('click', () => {
-            const modal = document.getElementById('cart-modal');
-            modal.classList.remove('hidden');
-            modal.querySelector('div').classList.remove('scale-95');
-        });
+        const cartBtn = document.getElementById('cart-btn');
+        const closeCartBtn = document.getElementById('close-cart');
+        const checkoutBtn = document.getElementById('checkout-btn');
+        const cartModal = document.getElementById('cart-modal');
 
-        document.getElementById('close-cart').addEventListener('click', () => {
-            const modal = document.getElementById('cart-modal');
-            modal.classList.add('hidden');
-            modal.querySelector('div').classList.add('scale-95');
-        });
+        if (cartBtn && cartModal) {
+            cartBtn.addEventListener('click', () => {
+                cartModal.classList.remove('hidden');
+                const inner = cartModal.querySelector('div');
+                if (inner) inner.classList.remove('scale-95');
+            });
+        } else {
+            console.error('Cart button or modal not found');
+        }
 
-        document.getElementById('checkout-btn').addEventListener('click', () => {
-            alert('Thanks for ordering! Your order is being processed.');
-            document.getElementById('cart-modal').classList.add('hidden');
-        });
+        if (closeCartBtn && cartModal) {
+            closeCartBtn.addEventListener('click', () => {
+                cartModal.classList.add('hidden');
+                const inner = cartModal.querySelector('div');
+                if (inner) inner.classList.add('scale-95');
+            });
+        } else {
+            console.error('Close-cart button or modal not found');
+        }
+
+        if (checkoutBtn) {
+            checkoutBtn.addEventListener('click', () => {
+                if (cart.length === 0) {
+                    alert('Your cart is empty. Add items before checking out.');
+                    return;
+                }
+                alert('Thanks for ordering! Your order is being processed.');
+                cart = [];
+                updateCart();
+                if (cartModal) cartModal.classList.add('hidden');
+            });
+        } else {
+            console.error('Checkout button not found');
+        }
+
+        // Contact Form Submission
+        const contactForm = document.querySelector('#contact form');
+        if (contactForm) {
+            contactForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('name');
+                const email = document.getElementById('email');
+                const message = document.getElementById('message');
+
+                if (!name || !email || !message) {
+                    console.error('Contact form fields not found');
+                    return;
+                }
+
+                if (!name.value.trim() || !email.value.trim() || !message.value.trim()) {
+                    alert('Please fill in all fields.');
+                    return;
+                }
+
+                alert('Thank you, ' + name.value.trim() + '! Your message has been sent.');
+                contactForm.reset();
+            });
+        }
 
         // Initialize Menu
         renderMenuItems();
