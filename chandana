@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; frame-src https://www.openstreetmap.org;">
     <title>Delightful Bites Restaurant</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com/3.4.1"></script>
     <style>
         /* Custom Animations */
         .fade-in {
@@ -98,18 +99,18 @@
     <!-- Contact Section -->
     <section id="contact" class="container mx-auto my-16 px-6">
         <h2 class="text-4xl font-bold text-center mb-10 fade-in">Contact Us</h2>
-        <form class="max-w-lg mx-auto space-y-6 fade-in">
+        <form id="contact-form" class="max-w-lg mx-auto space-y-6 fade-in">
             <div>
                 <label for="name" class="block text-gray-700 font-bold mb-2">Name:</label>
-                <input type="text" id="name" class="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Your Name" required>
+                <input type="text" id="name" class="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Your Name" maxlength="100" pattern="[A-Za-z\s\-']+" title="Letters, spaces, hyphens, and apostrophes only" required>
             </div>
             <div>
                 <label for="email" class="block text-gray-700 font-bold mb-2">Email:</label>
-                <input type="email" id="email" class="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Your Email" required>
+                <input type="email" id="email" class="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Your Email" maxlength="254" required>
             </div>
             <div>
                 <label for="message" class="block text-gray-700 font-bold mb-2">Message:</label>
-                <textarea id="message" class="w-full p-3 border rounded h-32 focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Your Message" required></textarea>
+                <textarea id="message" class="w-full p-3 border rounded h-32 focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Your Message" maxlength="2000" required></textarea>
             </div>
             <button type="submit" class="w-full bg-green-500 text-white py-3 rounded-lg shadow hover:bg-green-600 transition duration-300">
                 Send Message
@@ -153,6 +154,13 @@
     </div>
 
     <script>
+        // Sanitize strings before inserting into HTML to prevent XSS
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.appendChild(document.createTextNode(str));
+            return div.innerHTML;
+        }
+
         // Menu Items Data
         const menuItems = [
             { id: 1, name: 'Margherita Pizza', price: 12.99, image: 'https://ca.ooni.com/cdn/shop/articles/20220211142645-margherita-9920.jpg?crop=center&height=915&v=1661341987&width=1200' },
@@ -170,12 +178,12 @@
             const menuContainer = document.getElementById('menu-items');
             menuContainer.innerHTML = menuItems.map(item => `
                 <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition duration-300">
-                    <img src="${item.image}" alt="${item.name}" class="w-full h-48 object-cover">
+                    <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}" class="w-full h-48 object-cover">
                     <div class="p-4">
-                        <h3 class="font-bold text-lg mb-2">${item.name}</h3>
+                        <h3 class="font-bold text-lg mb-2">${escapeHTML(item.name)}</h3>
                         <div class="flex justify-between items-center">
-                            <span class="text-green-600 font-bold">$${item.price.toFixed(2)}</span>
-                            <button onclick="addToCart(${item.id})" class="bg-green-500 text-white px-3 py-1 rounded-lg hover:bg-green-600 transition duration-300">
+                            <span class="text-green-600 font-bold">$${escapeHTML(item.price.toFixed(2))}</span>
+                            <button onclick="addToCart(${Number(item.id)})" class="bg-green-500 text-white px-3 py-1 rounded-lg hover:bg-green-600 transition duration-300">
                                 Add to Cart
                             </button>
                         </div>
@@ -208,8 +216,8 @@
             cartCount.textContent = totalItems;
             cartItems.innerHTML = cart.map(item => `
                 <div class="flex justify-between items-center">
-                    <span>${item.name} x ${item.quantity}</span>
-                    <span>$${(item.price * item.quantity).toFixed(2)}</span>
+                    <span>${escapeHTML(item.name)} x ${Number(item.quantity)}</span>
+                    <span>$${escapeHTML((item.price * item.quantity).toFixed(2))}</span>
                 </div>
             `).join('');
 
@@ -244,10 +252,11 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://unpkg.com; img-src 'self' https: data:;">
     <title>Responsive Pizza Landing Page</title>
     <!-- Box Icons -->
     <link rel="stylesheet"
-  href="https://unpkg.com/boxicons@latest/css/boxicons.min.css">
+  href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
   <!-- Link To CSS -->
   <link rel="stylesheet" href="code.css">
 
@@ -273,23 +282,23 @@
         <div class="home-text">
             <h1>Pizza Taste</h1>
             <h2>The tasty pizza of <br> your choice</h2>
-            <a href="file:///C:/Users/LENOVO/Desktop/script.html">View Menu</a>
+            <a href="#menu">View Menu</a>
         </div>
         <div class="home-img">
-            <img src= "C:\Users\LENOVO\Desktop\pizza.jpg" alt="pizzi">
+            <img src="https://images.pexels.com/photos/315755/pexels-photo-315755.jpeg?auto=compress&cs=tinysrgb&w=600" alt="pizza">
         </div>
     </section>
 
     <!-- About -->
     <section class="about" id="about">
         <div class="about-img">
-            <img src=C:\Users\LENOVO\Desktop\pizzi2.jpg alt="">
+            <img src="https://images.pexels.com/photos/1146760/pexels-photo-1146760.jpeg?auto=compress&cs=tinysrgb&w=600" alt="pizza">
         </div>
         <div class="about-text">
             <span>About Us</span>
             <h2>We make good and <br> tasty pizzas</h2>
             <p>Whether you're hosting a party or indulging in a solo feast, we ensure quick delivery straight to your doorstep.</p>
-            <a href="file:///C:/Users/LENOVO/Desktop/index.html">Learn More</a>
+            <a href="#about">Learn More</a>
         </div>
     </section>
 
@@ -377,7 +386,7 @@ Loyalty Rewards: Earn points every time you order and redeem them for discounts.
             <span>Let's Talk</span>
             <h2>Connect now</h2>
         </div>
-        <a href="file:///C:/Users/LENOVO/Desktop/contact.html">Contact Us</a>
+        <a href="#contact">Contact Us</a>
     </section>
 
     <!-- Contact -->
@@ -422,7 +431,7 @@ Loyalty Rewards: Earn points every time you order and redeem them for discounts.
 
 
     <!-- Scroll Reveal -->
-    <script src="https://unpkg.com/scrollreveal"></script>
+    <script src="https://unpkg.com/scrollreveal@4.0.9/dist/scrollreveal.min.js"></script>
     <!-- Link To JavaScript -->
     <script src="code.js"></script>
 </body>
@@ -472,7 +481,7 @@ Loyalty Rewards: Earn points every time you order and redeem them for discounts.
             <span>Let's Talk</span>
             <h2>Connect now</h2>
         </div>
-        <a href="file:///C:/Users/LENOVO/Desktop/contact.html">Contact Us</a>
+        <a href="#contact">Contact Us</a>
     </section>
 
     <!-- Contact -->
@@ -517,7 +526,7 @@ Loyalty Rewards: Earn points every time you order and redeem them for discounts.
 
 
     <!-- Scroll Reveal -->
-    <script src="https://unpkg.com/scrollreveal"></script>
+    <script src="https://unpkg.com/scrollreveal@4.0.9/dist/scrollreveal.min.js"></script>
     <!-- Link To JavaScript -->
     <script src="code.js"></script>
 </body>
